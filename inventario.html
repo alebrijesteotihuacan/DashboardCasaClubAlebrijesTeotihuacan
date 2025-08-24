@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario</title>
+
+  <!-- Fuente moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+
+  <!-- Menú global -->
+  <link rel="stylesheet" href="menu.css" />
+
+  <!-- Estilos Inventario -->
+  <link rel="stylesheet" href="inventario.css" />
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Cargando inventario...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <!-- MENÚ -->
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Soles Teotihuacán"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a class="active" href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <!-- CONTENIDO -->
+  <main class="jugadores-container">
+    <h2>Inventario Registrado</h2>
+
+    <div class="jugadores-controls">
+      <div class="jc-input-wrap">
+        <input
+          type="text"
+          id="buscadorInventario"
+          placeholder="Buscar inventario..."
+        />
+        <span class="jc-input-icon">🔍</span>
+      </div>
+      <button id="btnAbrirAltaInventario" class="btn-principal">+ Agregar Inventario</button>
+    </div>
+
+    <p class="jugadores-count" id="inventarioCount"></p>
+    <div class="jugadores-grid" id="inventarioGrid"></div>
+  </main>
+
+  <!-- MODAL DETALLE INVENTARIO -->
+  <div id="inventarioModal" class="jugador-modal" aria-hidden="true">
+    <div class="jugador-modal-backdrop" data-close="true"></div>
+    <div class="jugador-modal-card">
+      <button class="jugador-modal-close" data-close="true">×</button>
+      <span class="jugador-dias-badge" id="badgeInventario"></span>
+
+      <div class="jugador-modal-header">
+        <img id="inventarioModalFoto" src="" alt="" />
+        <h3 id="inventarioModalTitulo"></h3>
+      </div>
+
+      <!-- Tabs -->
+      <div class="jugador-tabs">
+        <button class="tab-btn active" data-tab="informacion">Información</button>
+      </div>
+
+      <!-- Contenidos de Tabs -->
+      <div class="jugador-tab-content active" id="tab-informacion">
+        <div class="jugador-modal-datos" id="inventarioModalDatos"></div>
+      </div>
+
+      <div class="jugador-modal-footer">
+        <button type="button" class="btn-baja" id="btnDarBajaInventario" title="Dar de baja ítem">Dar de baja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALTA INVENTARIO -->
+  <div id="modalAltaInventario" class="modal">
+    <div class="modal-contenido formulario-alta">
+      <span id="cerrarAltaInventario" class="cerrar">&times;</span>
+      <h2>Agregar Nuevo Ítem al Inventario</h2>
+      <form id="formAltaInventario">
+        <label>Nombre del ítem:</label>
+        <input type="text" name="nombre" required placeholder="Ej. Balón, Conos, Botas..." />
+        
+        <label>Cantidad:</label>
+        <input type="number" name="cantidad" min="0" step="1" required value="1" />
+        
+        <label>Información / Descripción:</label>
+        <textarea name="informacion" rows="4" placeholder="Descripción, estado, notas..."></textarea>
+        
+        <label>¿Tiene costo?</label>
+        <select id="tieneCostoField" name="tieneCosto" required>
+          <option value="no">No</option>
+          <option value="si">Sí</option>
+        </select>
+        
+        <div id="montoWrap" style="display:none;">
+          <label>Monto (MXN):</label>
+          <input id="montoField" type="number" name="monto" step="0.01" min="0" placeholder="0.00" />
+        </div>
+        
+        <label>Foto (opcional):</label>
+        <input type="file" name="foto" accept="image/*" />
+        
+        <button type="submit" class="btn-principal">Guardar Inventario</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'inventario'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script src="menu.js"></script>
+  <script src="inventario.js"></script>
+</body>
+</html>

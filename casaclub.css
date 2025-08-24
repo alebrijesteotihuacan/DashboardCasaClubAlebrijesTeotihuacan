@@ -1,0 +1,859 @@
+/* =====================
+   VARIABLES Y BASE
+===================== */
+:root {
+  --naranja: #f26522;
+  --naranja-dark: #e0561d;
+  --negro: #1c1c1c;
+  --gris: #f4f6f9;
+  --blanco: #ffffff;
+  --gris-texto: #555;
+  --borde: #ddd;
+  --sombra: 0 4px 10px rgba(0, 0, 0, 0.08);
+  --radius: 12px;
+  --transicion: all 0.3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", Arial, sans-serif;
+  background-color: var(--gris);
+  color: var(--negro);
+  min-height: 100vh;
+  line-height: 1.4;
+}
+
+/* =====================
+   CONTENEDOR PRINCIPAL
+===================== */
+.casaclub-container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.casaclub-container h2 {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--negro);
+  margin-bottom: 20px;
+}
+
+/* =====================
+   CONTROLES BUSCADOR
+===================== */
+.casaclub-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.cc-input-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 400px;
+}
+
+.cc-input-wrap input {
+  width: 100%;
+  padding: 10px 35px 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--borde);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transicion);
+}
+
+.cc-input-wrap input:focus {
+  border-color: var(--naranja);
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.15);
+}
+
+.cc-input-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  color: var(--gris-texto);
+}
+
+.cc-select-wrap {
+  flex: 1 1 180px;
+  max-width: 200px;
+}
+
+.cc-select-wrap select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--borde);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transicion);
+}
+
+.cc-select-wrap select:focus {
+  border-color: var(--naranja);
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.15);
+}
+
+/* =====================
+   GRID DE JUGADORES
+===================== */
+.casaclub-count {
+  text-align: center;
+  font-size: 0.95rem;
+  margin-bottom: 15px;
+  color: var(--gris-texto);
+}
+
+.casaclub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px;
+  padding: 10px 0;
+}
+
+.jugador-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  box-shadow: var(--sombra);
+  text-align: center;
+  padding: 15px 10px;
+  cursor: pointer;
+  transition: var(--transicion);
+  position: relative;
+}
+
+.jugador-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.jugador-card img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border: 3px solid var(--naranja);
+}
+
+.jugador-card h4 {
+  font-size: 1rem;
+  color: var(--negro);
+  font-weight: 600;
+}
+
+/* Estado emoji badge */
+.estado-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 1.2rem;
+  background: var(--blanco);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Estados múltiples */
+.estado-badge.multiple {
+  background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+  animation: rainbow 3s ease-in-out infinite;
+}
+
+@keyframes rainbow {
+  0%, 100% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(90deg); }
+}
+
+/* =====================
+   MODAL DETALLE
+===================== */
+.jugador-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.jugador-modal.show {
+  display: flex;
+}
+
+.jugador-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+
+.jugador-modal-card {
+  position: relative;
+  background: var(--blanco);
+  border-radius: 16px;
+  max-width: 700px;
+  width: 95%;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  z-index: 2100;
+  padding: 20px;
+  animation: slideUp 0.35s ease forwards;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.jugador-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--naranja);
+  color: var(--blanco);
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  text-align: center;
+  transition: var(--transicion);
+}
+
+.jugador-modal-close:hover {
+  background: var(--naranja-dark);
+}
+
+.jugador-dias-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--negro);
+  color: var(--blanco);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.jugador-modal-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.jugador-modal-header img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid var(--naranja);
+  margin-bottom: 10px;
+}
+
+.jugador-modal-header h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--negro);
+}
+
+/* =====================
+   TABS PRINCIPALES
+===================== */
+.jugador-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  background: var(--blanco);
+  padding-top: 5px;
+  z-index: 10;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  background: #eee;
+  color: var(--negro);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transicion);
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+  background: var(--naranja);
+  color: var(--blanco);
+}
+
+.jugador-tab-content {
+  display: none;
+  animation: fadeIn 0.3s forwards;
+}
+
+.jugador-tab-content.active {
+  display: block;
+}
+
+/* =====================
+   SECCIÓN DATOS
+===================== */
+.jugador-modal-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  font-size: 0.9rem;
+}
+
+.jugador-modal-datos div {
+  padding: 5px 0;
+}
+
+.jugador-modal-datos strong {
+  color: var(--gris-texto);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* =====================
+   ESTADOS TABS
+===================== */
+.estados-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.estado-tab-btn {
+  padding: 10px;
+  border: none;
+  background: #f8f9fa;
+  color: var(--negro);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transicion);
+  text-align: center;
+}
+
+.estado-tab-btn.active {
+  background: var(--naranja);
+  color: var(--blanco);
+}
+
+.estado-tab-btn:hover:not(.active) {
+  background: #e9ecef;
+}
+
+/* =====================
+   CONTENIDO ESTADOS
+===================== */
+.estados-content {
+  min-height: 400px;
+}
+
+.estado-content {
+  display: none;
+  animation: fadeIn 0.3s forwards;
+}
+
+.estado-content.active {
+  display: block;
+}
+
+.estado-content h4 {
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+  color: var(--negro);
+  text-align: center;
+}
+
+/* =====================
+   FORMULARIOS ESTADOS
+===================== */
+.estado-form {
+  background: #f9fafc;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.estado-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.estado-grid label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gris-texto);
+}
+
+.estado-grid input,
+.estado-grid select,
+.estado-grid textarea {
+  margin-top: 5px;
+  padding: 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: var(--transicion);
+  font-family: inherit;
+}
+
+.estado-grid input:focus,
+.estado-grid select:focus,
+.estado-grid textarea:focus {
+  border-color: var(--naranja);
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.15);
+}
+
+.estado-grid textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Botones de estado */
+.btn-estado {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transicion);
+  color: var(--blanco);
+}
+
+.btn-estado.permiso {
+  background: #28a745;
+}
+
+.btn-estado.permiso:hover {
+  background: #218838;
+}
+
+.btn-estado.sancion {
+  background: #dc3545;
+}
+
+.btn-estado.sancion:hover {
+  background: #c82333;
+}
+
+.btn-estado.lesion {
+  background: #fd7e14;
+}
+
+.btn-estado.lesion:hover {
+  background: #e8680e;
+}
+
+.btn-estado.enfermo {
+  background: #6f42c1;
+}
+
+.btn-estado.enfermo:hover {
+  background: #5a32a3;
+}
+
+/* =====================
+   ESTADO STATUS
+===================== */
+.estado-status {
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.estado-status.activo {
+  background: #d1ecf1;
+  border: 1px solid #bee5eb;
+  color: #0c5460;
+}
+
+.estado-status.inactivo {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+
+.estado-status.sin-estado {
+  background: #e2e3e5;
+  border: 1px solid #d6d8db;
+  color: #383d41;
+  text-align: center;
+}
+
+.estado-status h5 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.estado-status .estado-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.estado-status .estado-info div {
+  font-size: 0.85rem;
+}
+
+.estado-status .estado-info strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.btn-quitar-estado {
+  margin-top: 10px;
+  padding: 6px 12px;
+  background: #dc3545;
+  color: var(--blanco);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transicion);
+}
+
+.btn-quitar-estado:hover {
+  background: #c82333;
+}
+
+/* =====================
+   ANIMACIONES
+===================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(50px); opacity: 0; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Animaciones del modal */
+.jugador-modal.open-anim .jugador-modal-card {
+  animation: slideUp 0.3s ease forwards;
+}
+
+.jugador-modal.open-anim .jugador-modal-backdrop {
+  animation: fadeIn 0.3s forwards;
+}
+
+.jugador-modal.closing .jugador-modal-card {
+  animation: slideDown 0.25s ease forwards;
+}
+
+.jugador-modal.closing .jugador-modal-backdrop {
+  animation: fadeOut 0.25s forwards;
+}
+
+/* =====================
+   RESPONSIVE
+===================== */
+@media (max-width: 768px) {
+  .jugador-modal-datos {
+    grid-template-columns: 1fr;
+  }
+  
+  .estado-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .estados-tabs {
+    grid-template-columns: 1fr;
+  }
+  
+  .casaclub-controls {
+    flex-direction: column;
+  }
+  
+  .cc-input-wrap,
+  .cc-select-wrap {
+    max-width: none;
+  }
+}
+
+/* === PANTALLA DE CARGA === */
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 999999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-content {
+    text-align: center;
+    color: white;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.loading-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 20px;
+    animation: logoFloat 3s ease-in-out infinite;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid #ffffff;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 1s linear infinite;
+}
+
+.loading-text {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    color: #ffffff;
+}
+
+.loading-subtext {
+    font-size: 16px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* HEADER BUTTONS */
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.header-btn.update-btn {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    animation: pulse 2s infinite;
+}
+
+/* FIREBASE STATUS */
+.firebase-status {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    border: 1px solid #ccc;
+}
+
+/* ESTADO BADGES */
+.estado-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #666;
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.estado-badge.multiple {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    animation: rotateColors 2s ease-in-out infinite;
+}
+
+/* ESTADOS EN MODAL */
+.estado-status {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid #ddd;
+}
+
+.estado-status.activo {
+    border-color: #28a745;
+    background: #f8fff9;
+}
+
+.estado-status.inactivo {
+    border-color: #6c757d;
+    background: #f8f9fa;
+}
+
+.estado-status.sin-estado {
+    border-color: #dee2e6;
+    background: #f8f9fa;
+    text-align: center;
+    color: #6c757d;
+}
+
+.estado-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.btn-quitar-estado {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-top: 10px;
+    transition: background 0.3s ease;
+}
+
+.btn-quitar-estado:hover {
+    background: #c82333;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ANIMACIONES */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+}
+
+@keyframes rotateColors {
+    0% { background: linear-gradient(45deg, #ff6b6b, #4ecdc4); }
+    25% { background: linear-gradient(45deg, #4ecdc4, #45b7d1); }
+    50% { background: linear-gradient(45deg, #45b7d1, #96ceb4); }
+    75% { background: linear-gradient(45deg, #96ceb4, #ffeaa7); }
+    100% { background: linear-gradient(45deg, #ffeaa7, #ff6b6b); }
+}
+
+/* RESPONSIVE PARA PANTALLA DE CARGA */
+@media (max-width: 768px) {
+    .btn-text { display: none; }
+    .header-btn { padding: 8px 10px; }
+    .loading-logo { 
+        width: 100px; 
+        height: 100px; 
+    }
+    .loading-text { 
+        font-size: 20px; 
+    }
+    .loading-subtext { 
+        font-size: 14px; 
+    }
+    .estado-badge {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+    }
+    .estado-info {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .btn-quitar-estado {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+}

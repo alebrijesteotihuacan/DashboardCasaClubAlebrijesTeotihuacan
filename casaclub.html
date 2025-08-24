@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Club</title>
+
+  <!-- Fuente moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Menú global -->
+  <link rel="stylesheet" href="menu.css" />
+  
+  <!-- Estilos Casa Club -->
+  <link rel="stylesheet" href="casaclub.css" />
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Cargando casa club...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <!-- MENÚ -->
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Soles Teotihuacán"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a class="active" href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <!-- CONTENIDO -->
+  <main class="casaclub-container">
+    <h2>Casa Club</h2>
+
+    <div class="casaclub-controls">
+      <div class="cc-input-wrap">
+        <input
+          type="text"
+          id="buscadorJugadores"
+          placeholder="Buscar jugador..."
+        />
+        <span class="cc-input-icon">🔍</span>
+      </div>
+      <div class="cc-select-wrap">
+        <select id="filtroCategoria"></select>
+      </div>
+      <div class="cc-select-wrap">
+        <select id="filtroEstado"></select>
+      </div>
+    </div>
+
+    <p class="casaclub-count" id="jugadoresCount"></p>
+
+    <div class="casaclub-grid" id="jugadoresGrid"></div>
+  </main>
+
+  <!-- MODAL DETALLE -->
+  <div id="jugadorModal" class="jugador-modal" aria-hidden="true">
+    <div class="jugador-modal-backdrop" data-close="true"></div>
+    <div class="jugador-modal-card">
+      <button class="jugador-modal-close" data-close="true">×</button>
+      <span class="jugador-dias-badge" id="diasEnClub"></span>
+
+      <div class="jugador-modal-header">
+        <img id="jugadorModalFoto" src="" alt="" />
+        <h3 id="jugadorModalTitulo"></h3>
+      </div>
+
+      <!-- Tabs -->
+      <div class="jugador-tabs">
+        <button class="tab-btn active" data-tab="datos">Datos</button>
+        <button class="tab-btn" data-tab="estados">Estados</button>
+      </div>
+
+      <!-- Contenidos -->
+      <div class="jugador-tab-content active" id="tab-datos">
+        <div class="jugador-modal-datos" id="jugadorModalDatos"></div>
+      </div>
+
+      <div class="jugador-tab-content" id="tab-estados">
+        <!-- Estados Tabs -->
+        <div class="estados-tabs">
+          <button class="estado-tab-btn active" data-estado="permisos">🏠 Permisos</button>
+          <button class="estado-tab-btn" data-estado="sancionados">⛔ Sancionados</button>
+          <button class="estado-tab-btn" data-estado="lesionados">🏥 Lesionados</button>
+          <button class="estado-tab-btn" data-estado="enfermos">🤒 Enfermos</button>
+        </div>
+
+        <!-- Contenido Estados -->
+        <div class="estados-content">
+          <!-- PERMISOS -->
+          <div class="estado-content active" id="estado-permisos">
+            <h4>Gestionar Permisos</h4>
+            <form id="formPermisos" class="estado-form">
+              <input type="hidden" id="permisoJugadorId">
+              <div class="estado-grid">
+                <label>¿Quién se lo otorgó?*
+                  <input type="text" name="quien_otorgo" required placeholder="Ej: Director Técnico">
+                </label>
+                <label>Fecha de salida*
+                  <input type="date" name="fecha_salida" required>
+                </label>
+                <label>Fecha de regreso*
+                  <input type="date" name="fecha_regreso" required>
+                </label>
+                <label>Motivo del permiso*
+                  <textarea name="motivo" required placeholder="Describe el motivo del permiso..." rows="3"></textarea>
+                </label>
+              </div>
+              <button type="submit" class="btn-estado permiso">Registrar Permiso</button>
+            </form>
+            <div class="estado-status" id="permisoStatus"></div>
+          </div>
+
+          <!-- SANCIONADOS -->
+          <div class="estado-content" id="estado-sancionados">
+            <h4>Gestionar Sanciones</h4>
+            <form id="formSancionados" class="estado-form">
+              <input type="hidden" id="sancionJugadorId">
+              <div class="estado-grid">
+                <label>Motivo de la sanción*
+                  <textarea name="motivo" required placeholder="Describe el motivo de la sanción..." rows="3"></textarea>
+                </label>
+                <label>Sanción*
+                  <select name="sancion" required>
+                    <option value="">Seleccionar sanción</option>
+                    <option value="Amonestación">Amonestación</option>
+                    <option value="Suspensión 1 partido">Suspensión 1 partido</option>
+                    <option value="Suspensión 2 partidos">Suspensión 2 partidos</option>
+                    <option value="Suspensión 3 partidos">Suspensión 3 partidos</option>
+                    <option value="Suspensión temporal">Suspensión temporal</option>
+                    <option value="Otra">Otra</option>
+                  </select>
+                </label>
+                <label>¿Quién lo sancionó?*
+                  <input type="text" name="quien_sanciono" required placeholder="Ej: Comité Disciplinario">
+                </label>
+                <label>Fecha inicio sanción*
+                  <input type="date" name="fecha_inicio" required>
+                </label>
+                <label>Fecha fin sanción*
+                  <input type="date" name="fecha_fin" required>
+                </label>
+              </div>
+              <button type="submit" class="btn-estado sancion">Registrar Sanción</button>
+            </form>
+            <div class="estado-status" id="sancionStatus"></div>
+          </div>
+
+          <!-- LESIONADOS -->
+          <div class="estado-content" id="estado-lesionados">
+            <h4>Gestionar Lesiones</h4>
+            <form id="formLesionados" class="estado-form">
+              <input type="hidden" id="lesionJugadorId">
+              <div class="estado-grid">
+                <label>Lesión*
+                  <input type="text" name="lesion" required placeholder="Ej: Esguince de tobillo">
+                </label>
+                <label>Fecha de lesión*
+                  <input type="date" name="fecha_inicio" required>
+                </label>
+                <label>Fecha estimada de recuperación*
+                  <input type="date" name="fecha_fin" required>
+                </label>
+                <label>Comentarios*
+                  <textarea name="comentarios" required placeholder="Detalles adicionales sobre la lesión..." rows="3"></textarea>
+                </label>
+              </div>
+              <button type="submit" class="btn-estado lesion">Registrar Lesión</button>
+            </form>
+            <div class="estado-status" id="lesionStatus"></div>
+          </div>
+
+          <!-- ENFERMOS -->
+          <div class="estado-content" id="estado-enfermos">
+            <h4>Gestionar Enfermedades</h4>
+            <form id="formEnfermos" class="estado-form">
+              <input type="hidden" id="enfermoJugadorId">
+              <div class="estado-grid">
+                <label>Enfermedad*
+                  <input type="text" name="enfermedad" required placeholder="Ej: Gripe">
+                </label>
+                <label>Tratamiento*
+                  <input type="text" name="tratamiento" required placeholder="Ej: Reposo y medicamentos">
+                </label>
+                <label>Fecha de inicio*
+                  <input type="date" name="fecha_inicio" required>
+                </label>
+                <label>Fecha estimada de recuperación*
+                  <input type="date" name="fecha_fin" required>
+                </label>
+                <label>Comentarios*
+                  <textarea name="comentarios" required placeholder="Detalles adicionales..." rows="3"></textarea>
+                </label>
+              </div>
+              <button type="submit" class="btn-estado enfermo">Registrar Enfermedad</button>
+            </form>
+            <div class="estado-status" id="enfermoStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+    window.firebaseSetDoc = setDoc;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      // Listen to jugadores collection for changes
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'jugadores'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+
+      // Listen to casaclub_estados collection for changes
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'casaclub_estados'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script src="menu.js"></script>
+  <script src="casaclub.js"></script>
+</body>
+</html>

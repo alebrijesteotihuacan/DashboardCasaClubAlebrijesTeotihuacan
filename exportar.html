@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Exportar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- Menú global -->
+  <link rel="stylesheet" href="menu.css" />
+  <link rel="stylesheet" href="exportar.css">
+
+  <!-- jsPDF, html2canvas y Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Cargando exportar...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <!-- MENÚ -->
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Alebrijes Teotihuacán"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a class="active" href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <main class="exportar-main">
+    <h1>Exportar Reportes</h1>
+
+    <!-- CONTROLES -->
+    <section class="exportar-controls">
+      <h2>Configuración del Reporte</h2>
+      
+      <div class="controls-grid">
+        <div class="control-field">
+          <label for="tipoReporte">Tipo de Reporte:</label>
+          <select id="tipoReporte">
+            <option value="completo">Reporte Completo</option>
+            <option value="dashboard">Solo Dashboard</option>
+            <option value="pagos">Solo Pagos</option>
+          </select>
+        </div>
+        
+        <div class="control-field">
+          <label for="fechaDesde">Desde (Pagos):</label>
+          <input type="date" id="fechaDesde" />
+        </div>
+        
+        <div class="control-field">
+          <label for="fechaHasta">Hasta (Pagos):</label>
+          <input type="date" id="fechaHasta" />
+        </div>
+      </div>
+
+      <div class="exportar-actions">
+        <button type="button" class="btn-vista-previa" id="btnVistaPrevia">
+          <span>👁️</span>
+          Vista Previa
+        </button>
+        <button type="button" class="btn-exportar" id="btnExportar">
+          <span>📄</span>
+          Descargar PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA PREVIA -->
+    <section class="vista-previa-section" id="vistaPreviaSection">
+      <h2>Vista Previa del Reporte</h2>
+      <div class="preview-container" id="previewContainer">
+        <div class="preview-loading" id="previewLoading">
+          <div class="loading-spinner"></div>
+          Generando vista previa...
+        </div>
+        <div class="preview-content" id="previewContent">
+          <!-- Aquí se insertará la vista previa -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPLATE OCULTO PARA EL REPORTE -->
+    <div class="report-template" id="reportTemplate">
+      <div class="report-header">
+        <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Logo Alebrijes Teotihuacán" />
+        <h1>Reporte Dashboard Alebrijes Teotihuacán</h1>
+        <div class="fecha-reporte" id="fechaReporte"></div>
+      </div>
+
+      <!-- Métricas Dashboard -->
+      <div class="report-section" id="sectionDashboard">
+        <h2>Métricas Principales</h2>
+        <div class="report-metrics" id="reportMetrics">
+          <!-- Se llenarán dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Jugadores Registrados -->
+      <div class="report-section" id="sectionJugadores">
+        <h2>Jugadores Registrados</h2>
+        <div class="report-jugadores" id="reportJugadores">
+          <!-- Se llenarán dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Últimos Movimientos -->
+      <div class="report-section" id="sectionMovimientos">
+        <h2>Últimos Movimientos</h2>
+        <table class="report-table" id="reportMovimientos">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Concepto</th>
+              <th>Fecha</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Se llenarán dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Resumen de Pagos -->
+      <div class="report-section" id="sectionPagos">
+        <h2>Resumen de Pagos</h2>
+        <div class="report-metrics" id="reportPagosMetrics">
+          <!-- Se llenarán dinámicamente -->
+        </div>
+        
+        <h3 style="margin: 25px 0 15px 0; font-size: 1.2rem; color: var(--negro);">Detalle de Pagos</h3>
+        <table class="report-table" id="reportPagosTabla">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Jugador</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Se llenarán dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Gráfica de Pagos -->
+      <div class="report-section" id="sectionGrafica">
+        <h2>Análisis Gráfico de Pagos</h2>
+        <div class="chart-container">
+          <canvas id="reportChart" width="800" height="400"></canvas>
+        </div>
+      </div>
+
+      <div class="report-footer">
+        <p><strong>Alebrijes Teotihuacán</strong> - Reporte generado automáticamente</p>
+        <p>Fecha de generación: <span id="fechaGeneracion"></span></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      const collections = ['jugadores', 'personal', 'movimientos', 'inventario'];
+      collections.forEach(collectionName => {
+        window.firebaseOnSnapshot(
+          window.firebaseCollection(window.firebaseDB, collectionName),
+          (snapshot) => {
+            if (!isInitialLoad) {
+              const updateBtn = document.getElementById('updateNotificationBtn');
+              if (updateBtn) {
+                updateBtn.classList.remove('hidden');
+                updateBtn.onclick = () => location.reload();
+              }
+            }
+          }
+        );
+      });
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script src="menu.js"></script>
+  <script src="exportar.js"></script>
+</body>
+</html>

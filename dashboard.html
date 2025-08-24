@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Alebrijes Teotihuacán</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="menu.css">
+  <script defer src="menu.js"></script>
+</head>
+<body>
+<!-- Pantalla de carga -->
+<div id="loadingScreen" class="loading-screen" style="display: none;">
+    <div class="loading-content">
+        <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+        <div class="loading-spinner"></div>
+        <h3 class="loading-text">Cargando dashboard...</h3>
+        <p class="loading-subtext">Por favor espera un momento</p>
+    </div>
+</div>
+
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Alebrijes"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a class="active" href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <main class="main-content">
+    <!-- Indicador de conexión Firebase -->
+    <div id="firebaseStatus" class="firebase-status">
+      🔄 Conectando a la base de datos...
+    </div>
+
+    <section class="cards-carousel">
+      <div class="card">
+        <h3>Jugadores Registrados</h3>
+        <span id="totalJugadores">0</span>
+      </div>
+      <div class="card">
+        <h3>Fecha y Hora</h3>
+        <span id="fechaHora"></span>
+      </div>
+      <div class="card">
+        <h3>Gastos</h3>
+        <span id="totalAdeudo">$0.00</span>
+      </div>
+      <div class="card">
+        <h3>Ingresos</h3>
+        <span id="totalRecaudado">$0.00</span>
+      </div>
+      <div class="card" id="utilidadCard">
+        <h3>Utilidad</h3>
+        <span id="utilidad">$0.00</span>
+      </div>
+      <div class="card">
+        <h3>Notificaciones</h3>
+        <span id="notificaciones">Sin novedades</span>
+      </div>
+    </section>
+
+    <section class="ultimos-jugadores">
+      <h2>Ultimos Jugadores Registrados</h2>
+      <div class="jugadores-carousel" id="jugadoresCarousel">
+        <!-- Aquí se insertarán dinámicamente las cartas de jugadores -->
+      </div>
+    </section>
+
+    <section class="tabla-section">
+      <h2>Últimos Movimientos Registrados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Concepto</th>
+            <th>Fecha</th>
+            <th>Monto</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPagos"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseSetDoc = setDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseUpdateDoc = updateDoc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Base de Datos';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      // Ocultar después de 3 segundos
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+  </script>
+
+  <script src="dashboard.js" defer></script>
+
+  <style>
+    .firebase-status {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-weight: bold;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      border: 1px solid #ccc;
+    }
+
+    .header-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn.update-btn {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      animation: pulse 2s infinite;
+    }
+
+    .header-btn.update-btn:hover {
+      background: linear-gradient(135deg, #0056b3, #003d82);
+    }
+
+    .btn-icon {
+      font-size: 16px;
+    }
+
+    .btn-text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .btn-text {
+        display: none;
+      }
+      .header-btn {
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</body>
+
+</html>
+

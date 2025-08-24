@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bajas (Papelera) - Soles Teotihuacán</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- Menú global -->
+  <link rel="stylesheet" href="menu.css" />
+
+  <!-- Estilos Bajas -->
+  <link rel="stylesheet" href="bajas.css" />
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Cargando datos...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <!-- MENÚ -->
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Soles Teotihuacán"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a class="active" href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <main class="bajas-container">
+    <h1>Papelera de Jugadores</h1>
+    <p class="bajas-desc">
+      Los jugadores mostrados aquí han sido dados de baja temporal. Puedes <strong>Restaurarlos</strong> o <strong>Eliminarlos definitivamente</strong> (se borrarán todos sus datos).
+    </p>
+
+    <!-- Controles -->
+    <div class="bajas-controls">
+      <div class="jc-input-wrap">
+        <input type="text" id="buscadorBajas" placeholder="Buscar jugador..." />
+        <span class="jc-input-icon">🔍</span>
+      </div>
+      <div class="jc-select-wrap">
+        <select id="filtroCategoriaBajas"></select>
+      </div>
+    </div>
+
+    <p class="bajas-count" id="bajasCount"></p>
+
+    <div class="bajas-grid" id="bajasGrid"></div>
+  </main>
+
+  <!-- MODAL CONFIRMACIÓN BORRADO -->
+  <div id="bajaDeleteModal" class="baja-del-modal" aria-hidden="true">
+    <div class="baja-del-backdrop" data-close="true"></div>
+    <div class="baja-del-card">
+      <button class="baja-del-close" data-close="true">×</button>
+      <h2>Eliminar definitivamente</h2>
+      <p>Esta acción borrará todos los datos del jugador (pagos, documentos, etc.).</p>
+      <p>Escribe <strong>BORRAR</strong> para confirmar.</p>
+      <input type="text" id="bajaDelConfirmInput" placeholder="BORRAR" />
+      <div class="baja-del-actions">
+        <button type="button" class="btn-secundario" data-close="true">Cancelar</button>
+        <button type="button" id="bajaDelConfirmBtn" class="btn-peligro" disabled>Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'bajas'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+    }
+  </script>
+
+  <!-- JS -->
+  <script defer src="menu.js"></script>
+  <script defer src="bajas.js"></script>
+
+  <style>
+    /* HEADER BUTTONS */
+    .header-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn.update-btn {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      animation: pulse 2s infinite;
+    }
+
+    /* FIREBASE STATUS */
+    .firebase-status {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-weight: bold;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      border: 1px solid #ccc;
+    }
+
+    /* PANTALLA DE CARGA */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 999999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .loading-content {
+      text-align: center;
+      color: white;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .loading-logo {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0 0 10px 0;
+      color: #ffffff;
+    }
+
+    .loading-subtext {
+      font-size: 16px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ANIMACIONES */
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+    }
+
+    @media (max-width: 768px) {
+      .btn-text { display: none; }
+      .header-btn { padding: 8px 10px; }
+      .loading-logo { width: 100px; height: 100px; }
+      .loading-text { font-size: 20px; }
+      .loading-subtext { font-size: 14px; }
+    }
+  </style>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altas de Jugadores</title>
+    <link rel="stylesheet" href="altas.css">
+    <link rel="stylesheet" href="menu.css">
+    <script defer src="menu.js"></script>
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Guardando jugador...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Alebrijes"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a class="active" href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <!-- Indicador de guardado -->
+  <div id="saveStatus" class="save-status hidden">
+    <span id="saveStatusText">💾 Guardando...</span>
+  </div>
+
+<section class="alta-view">
+    <h2>Registro de Jugador</h2>
+    <form id="formAltaJugador">
+        <div class="form-grid">
+            <label>Fecha de registro:
+                <input type="date" name="fecha_registro" required>
+            </label>
+            <label>Apellido Paterno:
+                <input type="text" name="apellido_paterno" required>
+            </label>
+            <label>Apellido Materno:
+                <input type="text" name="apellido_materno" required>
+            </label>
+            <label>Nombres:
+                <input type="text" name="nombres" required>
+            </label>
+            <label>Lugar de Nacimiento:
+                <input type="text" name="lugar_nacimiento">
+            </label>
+            <label>Fecha de Nacimiento:
+                <input type="date" name="fecha_nacimiento" id="fechaNacimiento" required>
+            </label>
+            <label>Edad (Años):
+                <input type="number" name="edad_anios" id="edadAnios" readonly>
+            </label>
+            <label>Edad (Meses):
+                <input type="number" name="edad_meses" id="edadMeses" readonly>
+            </label>
+            <label>Dirección de Origen:
+                <input type="text" name="direccion_origen">
+            </label>
+            <label>Dirección Tutor:
+                <input type="text" name="direccion_tutor" id="direccionTutor" disabled>
+            </label>
+            <label>Posición de Juego:
+                <input type="text" name="posicion">
+            </label>
+            <label>¿Ha sufrido lesiones?:
+                <input type="text" name="lesiones">
+            </label>
+            <label>Tipo de Sangre:
+                <input type="text" name="sangre">
+            </label>
+            <label>No. Certificado (Seguro):
+                <input type="text" name="certificado">
+            </label>
+            <label>Celular Jugador:
+                <input type="tel" name="celular_jugador">
+            </label>
+            <label>¿Eres Alergico?, ¿a qué?:
+                <input type="text" name="alergias">
+            </label>
+            <label>¿Padeces alguna enfermedad crónica?:
+                <input type="text" name="cronica">
+            </label>
+            <label>Fecha de Pago:
+                <input type="date" name="fecha_pago">
+            </label>
+            <label>Categoría:
+                <select name="categoria">
+                    <option>Sub-14</option>
+                    <option>Sub-16</option>
+                    <option>Sub-18</option>
+                    <option>Alebrijes Teotihuacán</option>
+                    <option>Soles Teotihuacán</option>
+                </select>
+            </label>
+
+            <!-- Información Familiar (Papá) -->
+            <fieldset class="familiar">
+                <legend>Información Familiar (Papá)</legend>
+                <label>Apellido Paterno:<input type="text" name="papa_apellido_paterno"></label>
+                <label>Apellido Materno:<input type="text" name="papa_apellido_materno"></label>
+                <label>Nombre(s):<input type="text" name="papa_nombres"></label>
+                <label>Dirección:<input type="text" name="papa_direccion"></label>
+                <label>Teléfono de casa:<input type="tel" name="papa_tel_casa"></label>
+                <label>Teléfono celular:<input type="tel" name="papa_tel_cel"></label>
+            </fieldset>
+
+            <!-- Información Familiar (Mamá) -->
+            <fieldset class="familiar mama">
+                <legend>Información Familiar (Mamá)</legend>
+                <label>Apellido Paterno:<input type="text" name="mama_apellido_paterno"></label>
+                <label>Apellido Materno:<input type="text" name="mama_apellido_materno"></label>
+                <label>Nombre(s):<input type="text" name="mama_nombres"></label>
+                <label>Dirección:<input type="text" name="mama_direccion"></label>
+                <label>Teléfono de casa:<input type="tel" name="mama_tel_casa"></label>
+                <label>Teléfono celular:<input type="tel" name="mama_tel_cel"></label>
+            </fieldset>
+
+            <!-- Día de pago y mensualidad -->
+            <label>Día de pago de su mensualidad:
+                <select name="dia_pago_mensualidad" id="diaPagoMensualidad">
+                    <option value="">Selecciona…</option>
+                    <option value="1">1</option>
+                    <option value="15">15</option>
+                </select>
+            </label>
+            <label>Monto de su mensualidad:
+                <input type="number" name="monto_mensualidad" id="montoMensualidad" min="0" step="0.01" placeholder="0.00">
+            </label>
+
+            <!-- NUI -->
+            <label>¿Tiene NUI?
+                <select name="tiene_nui" id="tieneNui">
+                    <option value="">Selecciona…</option>
+                    <option value="si">Sí</option>
+                    <option value="no">No</option>
+                </select>
+            </label>
+            <label id="nuiField" style="display:none;">NUI:
+                <input type="text" name="nui" id="nuiInput" maxlength="20" placeholder="Ingresa NUI">
+            </label>
+
+            <!-- Archivos -->
+            <label>Imagen de Perfil:
+                <input type="file" name="imagen" accept="image/*">
+            </label>
+            <label>Archivero (PDF o Imágenes):
+                <input type="file" name="archivero" id="archivero" accept="application/pdf,image/*" multiple>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btnGuardar">
+                <span id="btnText">Guardar Jugador</span>
+                <span id="btnLoader" class="btn-loader hidden">💾 Guardando...</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- Firebase Configuration -->
+<script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'jugadores'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+    }
+
+    // CONFIGURAR MENÚ TAMBIÉN EN FIREBASE MODULE
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM cargado, configurando menú...');
+      
+      const menuBtn = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+
+      console.log('Elementos encontrados:', {
+        menuBtn: !!menuBtn,
+        sidebar: !!sidebar, 
+        overlay: !!overlay
+      });
+
+      if (menuBtn && sidebar && overlay) {
+        menuBtn.addEventListener("click", function() {
+          console.log('Clic en menú detectado');
+          const isOpen = sidebar.classList.toggle("show");
+          overlay.classList.toggle("active", isOpen);
+          console.log('Menú abierto:', isOpen);
+        });
+
+        overlay.addEventListener("click", function() {
+          console.log('Clic en overlay detectado');
+          sidebar.classList.remove("show");
+          overlay.classList.remove("active");
+        });
+        
+        console.log('Eventos del menú configurados correctamente');
+      } else {
+        console.error('No se encontraron todos los elementos del menú');
+      }
+    });
+</script>
+
+<script src="altas.js" defer></script>
+
+<style>
+    .header-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn.update-btn {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      animation: pulse 2s infinite;
+    }
+
+    .firebase-status, .save-status {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-weight: bold;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      border: 1px solid #ccc;
+    }
+
+    .save-status {
+      background: #007bff;
+      color: white;
+      top: 110px;
+    }
+
+    .btn-loader {
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+    }
+
+    @media (max-width: 768px) {
+      .btn-text { display: none; }
+      .header-btn { padding: 8px 10px; }
+    }
+</style>
+</body>
+</html>

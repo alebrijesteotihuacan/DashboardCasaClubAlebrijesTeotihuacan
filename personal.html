@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personal</title>
+
+  <!-- Fuente moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+
+  <!-- Menú global -->
+  <link rel="stylesheet" href="menu.css" />
+
+  <!-- Estilos Personal -->
+  <link rel="stylesheet" href="personal.css" />
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loadingScreen" class="loading-screen" style="display: none;">
+      <div class="loading-content">
+          <img src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591" alt="Alebrijes Teotihuacán" class="loading-logo">
+          <div class="loading-spinner"></div>
+          <h3 class="loading-text">Cargando personal...</h3>
+          <p class="loading-subtext">Por favor espera un momento</p>
+      </div>
+  </div>
+
+  <!-- MENÚ -->
+  <header class="header">
+    <a href="dashboard.html">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0763/5392/9451/files/03_TEOTIHUACAN_-_Fuerzas_Basicas.png?v=1749841591"
+        alt="Logo Soles Teotihuacán"
+        class="logo"
+      />
+    </a>
+    <div class="header-buttons">
+      <button id="updateNotificationBtn" class="header-btn update-btn hidden" title="Nuevos datos disponibles">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Actualizar</span>
+      </button>
+      <button class="header-btn menu-btn" id="menuToggle" title="Menú">
+        <span class="btn-icon">&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Inicio</a></li>
+      <li><a href="jugadores.html">Jugadores</a></li>
+      <li><a class="active" href="personal.html">Personal</a></li>
+      <li><a href="pagos.html">Pagos</a></li>
+      <li><a href="altas.html">Altas</a></li>
+      <li><a href="bajas.html">Bajas</a></li>
+      <li><a href="exportar.html">Exportar</a></li>
+      <li><a href="inventario.html">Inventario</a></li>
+      <li><a href="escuela.html">Escuela</a></li>
+      <li><a href="casaclub.html">Casa Club</a></li>
+    </ul>
+  </nav>
+
+  <!-- Indicador de estado Firebase -->
+  <div id="firebaseStatus" class="firebase-status">
+    🔄 Conectando a Firebase...
+  </div>
+
+  <!-- CONTENIDO -->
+  <main class="jugadores-container">
+    <h2>Personal Registrado</h2>
+
+    <div class="jugadores-controls">
+      <div class="jc-input-wrap">
+        <input
+          type="text"
+          id="buscadorPersonal"
+          placeholder="Buscar personal..."
+        />
+        <span class="jc-input-icon">🔍</span>
+      </div>
+      <div class="jc-select-wrap">
+        <select id="filtroCargo">
+          <option value="">Todos los cargos</option>
+          <option value="Entrenador">Entrenador</option>
+          <option value="Administración">Administración</option>
+          <option value="Cocinero">Cocinero</option>
+          <option value="Mantenimiento">Mantenimiento</option>
+          <option value="Utileros">Utileros</option>
+          <option value="Guardia">Guardia</option>
+          <option value="Limpieza">Limpieza</option>
+          <option value="Construcción">Construcción</option>
+          <option value="Coordinacion Visorias Teotihuacán">Coordinacion Visorias Teotihuacán</option>
+          <option value="Coordinación Visorias Oaxaca">Coordinación Visorias Oaxaca</option>
+          <option value="Director deportivo">Director deportivo</option>
+          <option value="Ingeniero técnico y administrativo">Ingeniero técnico y administrativo</option>
+          <option value="Diseñador">Diseñador</option>
+          <option value="Fisioterapeuta">Fisioterapeuta</option>
+          <option value="Secretario Técnico">Secretario Técnico</option>
+          <option value="Visor">Visor</option>
+          <option value="Chofer">Chofer</option>
+        </select>
+      </div>
+      <button id="btnAbrirAltaPersonal" class="btn-principal">+ Agregar Personal</button>
+    </div>
+
+    <p class="jugadores-count" id="personalCount"></p>
+    <!-- Aquí se generarán las tarjetas con clase .jugador-card -->
+    <div class="jugadores-grid" id="personalGrid"></div>
+  </main>
+
+  <!-- MODAL DETALLE PERSONAL -->
+  <div id="personalModal" class="jugador-modal" aria-hidden="true">
+    <div class="jugador-modal-backdrop" data-close="true"></div>
+    <div class="jugador-modal-card">
+      <button class="jugador-modal-close" data-close="true">×</button>
+      <span class="jugador-dias-badge" id="diasPersonalClub"></span>
+
+      <div class="jugador-modal-header">
+        <img id="personalModalFoto" src="" alt="" />
+        <h3 id="personalModalTitulo"></h3>
+      </div>
+
+      <!-- Tabs -->
+      <div class="jugador-tabs">
+        <button class="tab-btn active" data-tab="datos">Datos</button>
+        <button class="tab-btn" data-tab="pagos">Pagos</button>
+      </div>
+
+      <!-- Contenidos de Tabs -->
+      <div class="jugador-tab-content active" id="tab-datos">
+        <div class="jugador-modal-datos" id="personalModalDatos"></div>
+      </div>
+
+      <div class="jugador-tab-content" id="tab-pagos">
+        <h3>Registrar Pago</h3>
+        <form id="formRegistrarPagoPersonal" class="pago-form">
+          <input type="hidden" id="pagoPersonalId" name="personal_id" />
+          <div class="pago-grid">
+            <label>Concepto:
+              <select name="concepto" required>
+                <option value="Sueldo">Sueldo</option>
+                <option value="Apoyo">Apoyo</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+            <label>Monto:
+              <input type="number" name="monto" min="0" step="0.01" required placeholder="0.00" />
+            </label>
+            <label>Fecha:
+              <input type="date" id="pagoFechaPersonal" name="fecha" required />
+            </label>
+          </div>
+          <button type="submit" class="btn-registrar-pago">Registrar Pago</button>
+        </form>
+
+        <h4>Historial de Pagos</h4>
+        <table class="tabla-pagos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody id="personalPagosLista">
+            <tr><td colspan="3" class="no-pagos">No hay pagos registrados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="jugador-tab-content" id="tab-archivero">
+        <div class="jugador-modal-archivero" id="personalModalArchivero"></div>
+      </div>
+
+      <div class="jugador-modal-footer">
+        <button type="button" class="btn-baja" id="btnDarBajaPersonal" title="Mover a Bajas">Dar de baja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALTA PERSONAL -->
+  <div id="modalAltaPersonal" class="modal">
+    <div class="modal-contenido formulario-alta">
+      <span id="cerrarAltaPersonal" class="cerrar">&times;</span>
+      <h2>Registro de Nuevo Personal</h2>
+      <form id="formAltaPersonal">
+        <label>Fecha de Registro:</label>
+        <input type="date" name="fechaRegistro" required />
+        <label>Apellido Paterno:</label>
+        <input type="text" name="apellidoPaterno" required />
+        <label>Apellido Materno:</label>
+        <input type="text" name="apellidoMaterno" required />
+        <label>Nombres:</label>
+        <input type="text" name="nombres" required />
+        <label>Lugar de Nacimiento:</label>
+        <input type="text" name="lugarNacimiento" required />
+        <label>Fecha de Nacimiento:</label>
+        <input type="date" name="fechaNacimiento" required />
+        <label>Edad al ingresar:</label>
+        <div class="grupo-edad">
+          <input type="number" name="edadAnos" placeholder="Años" min="0" required />
+          <input type="number" name="edadMeses" placeholder="Meses" min="0" max="11" required />
+        </div>
+        <label>Dirección:</label>
+        <input type="text" name="direccion" required />
+        <label>Teléfono:</label>
+        <input type="text" name="telefono" placeholder="Ej. 5512345678" />
+        <label>Fecha de Pago:</label>
+        <input type="date" name="fechaPago" />
+        <label>Sueldo:</label>
+        <input type="number" name="sueldo" placeholder="$" step="0.01" />
+        <label>Cargo:</label>
+        <select name="cargo" required>
+          <option value="">Selecciona un cargo</option>
+          <option value="Entrenador">Entrenador</option>
+          <option value="Administración">Administración</option>
+          <option value="Cocinero">Cocinero</option>
+          <option value="Mantenimiento">Mantenimiento</option>
+          <option value="Utileros">Utileros</option>
+          <option value="Guardia">Guardia</option>
+          <option value="Limpieza">Limpieza</option>
+          <option value="Construcción">Construcción</option>
+          <option value="Coordinacion Visorias Teotihuacán">Coordinacion Visorias Teotihuacán</option>
+          <option value="Coordinación Visorias Oaxaca">Coordinación Visorias Oaxaca</option>
+          <option value="Director deportivo">Director deportivo</option>
+          <option value="Ingeniero técnico y administrativo">Ingeniero técnico y administrativo</option>
+          <option value="Diseñador">Diseñador</option>
+          <option value="Fisioterapeuta">Fisioterapeuta</option>
+          <option value="Secretario Técnico">Secretario Técnico</option>
+          <option value="Visor">Visor</option>
+          <option value="Chofer">Chofer</option>
+        </select>
+        <label>Foto de Perfil:</label>
+        <input type="file" name="foto" accept="image/*" />
+        <button type="submit" class="btn-principal">Guardar Personal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA76B5MtU2ZGs4akecITRl7wuKMY1OwIF8",
+      authDomain: "alebrijes-casa-club-dashboard.firebaseapp.com",
+      projectId: "alebrijes-casa-club-dashboard",
+      storageBucket: "alebrijes-casa-club-dashboard.firebasestorage.app",
+      messagingSenderId: "582041712183",
+      appId: "1:582041712183:web:d10016a01c492bb2c971b2",
+      measurementId: "G-LVXWZD0MFS"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make Firebase available globally
+    window.firebaseApp = app;
+    window.firebaseDB = db;
+    window.firebaseCollection = collection;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseDoc = doc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseOnSnapshot = onSnapshot;
+
+    // Update connection status
+    const statusEl = document.getElementById('firebaseStatus');
+    try {
+      statusEl.textContent = '✅ Conectado a Firebase';
+      statusEl.style.backgroundColor = '#d4edda';
+      statusEl.style.color = '#155724';
+      
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+
+      // Setup real-time listener
+      setupUpdateListener();
+    } catch (error) {
+      statusEl.textContent = '❌ Error de conexión';
+      statusEl.style.backgroundColor = '#f8d7da';
+      statusEl.style.color = '#721c24';
+    }
+
+    function setupUpdateListener() {
+      let isInitialLoad = true;
+      setTimeout(() => { isInitialLoad = false; }, 3000);
+
+      window.firebaseOnSnapshot(
+        window.firebaseCollection(window.firebaseDB, 'personal'),
+        (snapshot) => {
+          if (!isInitialLoad) {
+            const updateBtn = document.getElementById('updateNotificationBtn');
+            if (updateBtn) {
+              updateBtn.classList.remove('hidden');
+              updateBtn.onclick = () => location.reload();
+            }
+          }
+        }
+      );
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script src="menu.js"></script>
+  <script src="personal.js"></script>
+</body>
+</html>
